@@ -1,5 +1,5 @@
 const COOKIE="staff_session";
-function norm(s){return String(s||"").toLocaleLowerCase("kk-KZ").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/ә/g,"a").replace(/ғ/g,"g").replace(/[қк]/g,"k").replace(/ң/g,"n").replace(/[өо]/g,"o").replace(/[ұүу]/g,"u").replace(/[һх]/g,"h").replace(/[іиый]/g,"i").replace(/[эеё]/g,"e").replace(/ж/g,"zh").replace(/ч/g,"ch").replace(/ш/g,"sh").replace(/щ/g,"shch").replace(/ц/g,"ts").replace(/я/g,"ya").replace(/ю/g,"yu").replace(/[ьъ\s-]+/g," ").trim()}
+function norm(s){return String(s||"").toLocaleLowerCase("kk-KZ").normalize("NFKC").replace(/ә/g,"а").replace(/ғ/g,"г").replace(/қ/g,"к").replace(/ң/g,"н").replace(/ө/g,"о").replace(/[ұү]/g,"у").replace(/һ/g,"х").replace(/і/g,"и").replace(/[ё]/g,"е").replace(/[ьъ]/g,"").replace(/[\s-]+/g," ").trim()}
 
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const enc=s=>new TextEncoder().encode(s);
