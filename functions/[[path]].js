@@ -1,9 +1,10 @@
 const COOKIE="staff_session";
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 const enc=s=>new TextEncoder().encode(s);
+const unb64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");return atob(s+"=".repeat((4-s.length%4)%4))};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 async function sign(payload,secret){const key=await crypto.subtle.importKey("raw",enc(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64(await crypto.subtle.sign("HMAC",key,enc(payload)))}
-async function valid(req,env){const raw=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);if(!raw||!env.SESSION_SECRET)return false;const [p,s]=raw.split(".");if(!p||!s)return false;try{const payload=atob(p.replace(/-/g,"+").replace(/_/g,"/"));const data=JSON.parse(payload);if(data.exp<Date.now())return false;return (await sign(p,env.SESSION_SECRET))===s}catch{return false}}
+async function valid(req,env){const raw=(req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);if(!raw||!env.SESSION_SECRET)return false;const [p,s]=raw.split(".");if(!p||!s)return false;try{const payload=unb64(p);const data=JSON.parse(payload);if(data.exp<Date.now())return false;return (await sign(p,env.SESSION_SECRET))===s}catch{return false}}
 function cookie(value,maxAge){return COOKIE+"="+value+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+maxAge}
 export async function onRequest(ctx){const {request,env}=ctx;const url=new URL(request.url);if(!url.pathname.startsWith("/api/"))return ctx.next();const path=url.pathname.slice(5);
 try{
